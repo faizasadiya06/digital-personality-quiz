@@ -1,0 +1,490 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Discover Your Digital Personality</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #10132f, #321c55);
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 650px;
+    background: rgba(255,255,255,0.10);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 22px;
+    padding: 35px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+}
+
+h1 {
+    color: #67e8f9;
+    margin-bottom: 12px;
+}
+
+.subtitle {
+    color: #ddd;
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    color: #67e8f9;
+    margin-bottom: 20px;
+}
+
+.progress {
+    width: 100%;
+    height: 9px;
+    background: #263653;
+    border-radius: 20px;
+    margin-bottom: 28px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #67e8f9;
+    transition: 0.3s;
+}
+
+h2 {
+    font-size: 22px;
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+
+.option {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    margin: 12px 0;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    background: #263653;
+    color: #ffffff;
+    font-size: 16px;
+    cursor: pointer;
+    text-align: left;
+    transition: 0.2s;
+}
+
+.option:hover {
+    background: #38517c;
+    border-color: #67e8f9;
+}
+
+.option.selected {
+    background: #315b85;
+    border-color: #67e8f9;
+}
+
+button:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 3px;
+}
+
+.next-btn, .restart-btn {
+    margin-top: 20px;
+    padding: 14px 30px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #06b6d4, #8b5cf6);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.next-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.result-icon {
+    font-size: 65px;
+    margin: 20px;
+}
+
+.result-title {
+    color: #67e8f9;
+    font-size: 27px;
+    margin-bottom: 15px;
+}
+
+.result-description {
+    color: #eee;
+    line-height: 1.8;
+    margin-bottom: 20px;
+}
+
+.hidden {
+    display: none;
+}
+
+@media(max-width: 500px) {
+    .container {
+        padding: 22px;
+    }
+
+    h2 {
+        font-size: 19px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div id="quiz">
+
+        <h1>✨ Discover Your Digital Personality</h1>
+
+        <p class="subtitle">
+            Answer 10 fun questions and discover
+            your unique digital personality!
+        </p>
+
+        <div class="top">
+            <span id="questionNumber">Question 1/10</span>
+            <span>🌐 Personality Quiz</span>
+        </div>
+
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <h2 id="question"></h2>
+
+        <div id="options"></div>
+
+        <button class="next-btn" id="nextBtn" disabled>
+            Next Question →
+        </button>
+
+    </div>
+
+    <div id="result" class="hidden">
+
+        <h1>🎉 Quiz Completed!</h1>
+
+        <div class="result-icon" id="resultIcon"></div>
+
+        <h2 class="result-title" id="resultTitle"></h2>
+
+        <p class="result-description" id="resultDescription"></p>
+
+        <button class="restart-btn" onclick="restartQuiz()">
+            🔄 Take Quiz Again
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+    question: "If you get a new smartphone, what will you do first?",
+    options: [
+        {text:"Explore all the new features", type:"explorer"},
+        {text:"Install my favourite apps", type:"social"},
+        {text:"Customize the wallpaper and design", type:"creative"},
+        {text:"Organize settings and files", type:"planner"}
+    ]
+},
+
+{
+    question: "What do you usually do when you have free time online?",
+    options: [
+        {text:"Watch educational videos", type:"explorer"},
+        {text:"Chat with friends", type:"social"},
+        {text:"Create digital content", type:"creative"},
+        {text:"Plan my upcoming tasks", type:"planner"}
+    ]
+},
+
+{
+    question: "Which app would you choose to use most?",
+    options: [
+        {text:"Google or Wikipedia", type:"explorer"},
+        {text:"Instagram or WhatsApp", type:"social"},
+        {text:"Canva or editing apps", type:"creative"},
+        {text:"Calendar or productivity apps", type:"planner"}
+    ]
+},
+
+{
+    question: "If you face a technical problem, what will you do?",
+    options: [
+        {text:"Search online for new solutions", type:"explorer"},
+        {text:"Ask someone for help", type:"social"},
+        {text:"Try a different creative solution", type:"creative"},
+        {text:"Follow a step-by-step process", type:"planner"}
+    ]
+},
+
+{
+    question: "Which digital activity sounds most exciting?",
+    options: [
+        {text:"Discovering new technologies", type:"explorer"},
+        {text:"Connecting with people worldwide", type:"social"},
+        {text:"Designing and editing videos", type:"creative"},
+        {text:"Managing digital projects", type:"planner"}
+    ]
+},
+
+{
+    question: "What would you do if you became famous online?",
+    options: [
+        {text:"Share knowledge and discoveries", type:"explorer"},
+        {text:"Interact with my followers", type:"social"},
+        {text:"Showcase my creative talents", type:"creative"},
+        {text:"Build a professional online brand", type:"planner"}
+    ]
+},
+
+{
+    question: "Which skill would you like to develop?",
+    options: [
+        {text:"Artificial Intelligence and coding", type:"explorer"},
+        {text:"Communication and networking", type:"social"},
+        {text:"Graphic design and video editing", type:"creative"},
+        {text:"Leadership and time management", type:"planner"}
+    ]
+},
+
+{
+    question: "How do you prefer to learn something new?",
+    options: [
+        {text:"Research and explore online", type:"explorer"},
+        {text:"Discuss with friends", type:"social"},
+        {text:"Learn through practical creativity", type:"creative"},
+        {text:"Follow organized tutorials", type:"planner"}
+    ]
+},
+
+{
+    question: "What is your biggest strength in the digital world?",
+    options: [
+        {text:"Curiosity and knowledge", type:"explorer"},
+        {text:"Communication and teamwork", type:"social"},
+        {text:"Imagination and innovation", type:"creative"},
+        {text:"Organization and responsibility", type:"planner"}
+    ]
+},
+
+{
+    question: "If you could create one digital project, what would it be?",
+    options: [
+        {text:"An innovative technology website", type:"explorer"},
+        {text:"A social networking platform", type:"social"},
+        {text:"A creative design application", type:"creative"},
+        {text:"A smart task management system", type:"planner"}
+    ]
+}
+
+];
+
+const personalities = {
+
+    explorer: {
+        icon: "🔍",
+        title: "The Digital Explorer",
+        description:
+        "You are curious and love discovering new things. " +
+        "You enjoy technology, research, learning and exploring " +
+        "new digital opportunities. Your curiosity makes you an explorer!"
+    },
+
+    social: {
+        icon: "🌍",
+        title: "The Social Connector",
+        description:
+        "You enjoy connecting with people and sharing ideas. " +
+        "You are friendly, communicative and love building " +
+        "relationships through digital platforms."
+    },
+
+    creative: {
+        icon: "🎨",
+        title: "The Digital Creator",
+        description:
+        "You have a creative mind and love expressing your ideas. " +
+        "You enjoy designing, editing, creating content and " +
+        "turning imagination into reality."
+    },
+
+    planner: {
+        icon: "🧠",
+        title: "The Smart Strategist",
+        description:
+        "You are organized, thoughtful and responsible. " +
+        "You enjoy planning, managing tasks and finding " +
+        "efficient ways to solve problems."
+    }
+
+};
+
+let currentQuestion = 0;
+let selectedType = null;
+
+let scores = {
+    explorer: 0,
+    social: 0,
+    creative: 0,
+    planner: 0
+};
+
+const questionElement = document.getElementById("question");
+const optionsElement = document.getElementById("options");
+const nextBtn = document.getElementById("nextBtn");
+
+function showQuestion() {
+
+    selectedType = null;
+
+    nextBtn.disabled = true;
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("questionNumber").textContent =
+        `Question ${currentQuestion + 1}/10`;
+
+    questionElement.textContent = q.question;
+
+    document.getElementById("progressBar").style.width =
+        ((currentQuestion) / questions.length * 100) + "%";
+
+    optionsElement.innerHTML = "";
+
+    q.options.forEach(option => {
+
+        const button = document.createElement("button");
+
+        button.className = "option";
+        button.type = "button";
+        button.textContent = option.text;
+
+        button.addEventListener("click", () => {
+
+            document.querySelectorAll(".option").forEach(btn => {
+                btn.classList.remove("selected");
+            });
+
+            button.classList.add("selected");
+
+            selectedType = option.type;
+
+            nextBtn.disabled = false;
+
+        });
+
+        optionsElement.appendChild(button);
+
+    });
+
+}
+
+nextBtn.addEventListener("click", () => {
+
+    if (selectedType === null) return;
+
+    scores[selectedType]++;
+
+    currentQuestion++;
+
+    if (currentQuestion < questions.length) {
+
+        showQuestion();
+
+    } else {
+
+        showResult();
+
+    }
+
+});
+
+function showResult() {
+
+    document.getElementById("quiz").classList.add("hidden");
+
+    document.getElementById("result").classList.remove("hidden");
+
+    document.getElementById("progressBar").style.width = "100%";
+
+    const highestScore = Math.max(...Object.values(scores));
+
+    const winners = Object.keys(scores).filter(
+        type => scores[type] === highestScore
+    );
+
+    const winner = winners[Math.floor(Math.random() * winners.length)];
+
+    const personality = personalities[winner];
+
+    document.getElementById("resultIcon").textContent =
+        personality.icon;
+
+    document.getElementById("resultTitle").textContent =
+        personality.title;
+
+    document.getElementById("resultDescription").textContent =
+        personality.description;
+
+}
+
+function restartQuiz() {
+
+    currentQuestion = 0;
+
+    selectedType = null;
+
+    scores = {
+        explorer: 0,
+        social: 0,
+        creative: 0,
+        planner: 0
+    };
+
+    document.getElementById("result").classList.add("hidden");
+
+    document.getElementById("quiz").classList.remove("hidden");
+
+    showQuestion();
+
+}
+
+showQuestion();
+
+</script>
+
+</body>
+</html>
